@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Feed - AcadAlert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+        }
+
+        /* Enhanced Sidebar - Exact same as dashboard */
+        .sidebar {
+            width: 220px;
+            background-color: #a782e3;
+            height: 100vh;
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            box-shadow: 4px 0 15px rgba(167, 130, 227, 0.3);
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 24px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .sidebar-header .logo-icon {
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar ul li {
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar ul li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .sidebar ul li:hover::before {
+            left: 100%;
+        }
+
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .sidebar ul li a::after {
+            content: '';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%) translateX(10px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            content: '\f054';
+            font-size: 12px;
+        }
+
+        .sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: #fff;
+            padding-left: 30px;
+            transform: translateX(5px);
+        }
+
+        .sidebar ul li a:hover::after {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 15px;
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+
+        .sidebar ul li a:hover i {
+            transform: scale(1.2);
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .sidebar ul li a span {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar ul li a:hover span {
+            letter-spacing: 0.5px;
+        }
+
+        /* Active state */
+        .sidebar ul li.active a {
+            background: rgba(255, 255, 255, 0.2);
+            border-left-color: #fff;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Icon animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .sidebar ul li a:hover i.fa-chart-line {
+            animation: pulse 1s infinite;
+        }
+
+        .sidebar ul li a:hover i.fa-plus-circle {
+            transform: rotate(180deg) scale(1.2);
+        }
+
+        .sidebar ul li a:hover i.fa-bullhorn {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        .sidebar ul li a:hover i.fa-sign-out-alt {
+            transform: translateX(3px) scale(1.1);
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            display: flex;
+            margin-left: 240px;
+            padding: 20px;
+            width: calc(100% - 240px);
+            gap: 30px;
+            position: relative;
+        }
+
+        .main-content {
+            flex: 2;
+            position: relative;
+        }
+
+        /* Feed-specific styles */
+        .feed-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff 0%, #f8f6ff 100%);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(167, 130, 227, 0.15);
+            border: 1px solid rgba(167, 130, 227, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feed-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(167, 130, 227, 0.1), transparent);
+            transition: left 1s ease;
+        }
+
+        .feed-header:hover::before {
+            left: 100%;
+        }
+
+        .feed-header h2 {
+            color: #a782e3;
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            background: linear-gradient(45deg, #a782e3, #8b5fbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            animation: welcomeGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes welcomeGlow {
+            0% { filter: drop-shadow(0 0 5px rgba(167, 130, 227, 0.3)); }
+            100% { filter: drop-shadow(0 0 10px rgba(167, 130, 227, 0.5)); }
+        }
+
+        .feed-header p {
+            color: #666;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .blog-card {
+            background: linear-gradient(135deg, #fff 0%, #fafbff 100%);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(167, 130, 227, 0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(167, 130, 227, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #a782e3, #8b5fbf);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(167, 130, 227, 0.2);
+            border-color: rgba(167, 130, 227, 0.3);
+        }
+
+        .blog-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        /* Pin icon */
+        .pin-icon {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 20px;
+            color: #333;
+            transform: rotate(25deg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .pin-icon.pinned {
+            color: #a782e3;
+            transform: rotate(0deg);
+        }
+
+        .blog-card.pinned {
+            border-left: 4px solid #a782e3;
+            box-shadow: 0 8px 32px rgba(167, 130, 227, 0.25);
+        }
+
+        .blog-card.pinned::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(167, 130, 227, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .blog-card h3 {
+            margin: 0 0 15px;
+            color: #a782e3;
+            font-size: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .blog-card:hover h3 {
+            color: #8b5fbf;
+            transform: translateX(3px);
+        }
+
+        .blog-card p {
+            margin: 0;
+            color: #666;
+            line-height: 1.6;
+            transition: color 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .blog-card:hover p {
+            color: #555;
+        }
+
+        .blog-card small {
+            display: block;
+            margin-top: 15px;
+            color: #777;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 15px;
+            background: rgba(167, 130, 227, 0.1);
+            border-radius: 15px;
+            border-left: 3px solid #a782e3;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, #a782e3, #9b70d9);
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border: none;
+            border-radius: 25px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 15px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(167, 130, 227, 0.3);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transition: all 0.6s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #9b70d9, #8b5fbf);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(167, 130, 227, 0.4);
+        }
+
+        .no-notices {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #fff 0%, #fafbff 100%);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(167, 130, 227, 0.1);
+            border: 1px solid rgba(167, 130, 227, 0.1);
+            color: #666;
+            font-size: 18px;
+        }
+
+        /* Search and Filter Styles */
+        .search-filter-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(167, 130, 227, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(167, 130, 227, 0.1);
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 15px;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 40px;
+            border: 2px solid rgba(167, 130, 227, 0.2);
+            border-radius: 25px;
+            font-size: 14px;
+            background: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(167, 130, 227, 0.1);
+        }
+
+        .search-input:focus {
+            border-color: #a782e3;
+            outline: none;
+            box-shadow: 0 0 15px rgba(167, 130, 227, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a782e3;
+            font-size: 16px;
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #a782e3;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .clear-btn:hover {
+            background: #9b70d9;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .filters-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .pin-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pin-filter label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #a782e3;
+            white-space: nowrap;
+        }
+
+        .pin-toggle {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .pin-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .pin-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .pin-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .pin-slider {
+            background-color: #a782e3;
+        }
+
+        input:checked + .pin-slider:before {
+            transform: translateX(20px);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #a782e3;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 2px solid rgba(167, 130, 227, 0.2);
+            border-radius: 15px;
+            font-size: 13px;
+            background: #fff;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .filter-select:focus {
+            border-color: #a782e3;
+            outline: none;
+            box-shadow: 0 0 15px rgba(167, 130, 227, 0.2);
+        }
+
+        .reset-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #a782e3, #9b70d9);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(135deg, #9b70d9, #8b5fbf);
+            transform: translateY(-2px);
+        }
+
+        .results-info {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .blog-card.hidden {
+            display: none;
+        }
+
+        .highlight {
+            background-color: rgba(167, 130, 227, 0.2);
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .main-wrapper { margin-left: 220px; width: calc(100% - 220px); }
+            .feed-header h2 { font-size: 2rem; }
+            .blog-card { padding: 20px; }
+            
+            .filter-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .filters-row {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .pin-filter {
+                justify-content: center;
+            }
+            
+            .search-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Enhanced Sidebar Navigation - Exact same as dashboard -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>AcadAlert</h2>
+        </div>
+        <ul>
+            <li><a href="{% url 'user_dashboard' %}"><i class="fas fa-chart-line"></i><span>Dashboard</span></a></li>
+            <li><a href="{% url 'create-notice' %}"><i class="fas fa-plus-circle"></i><span>Create Notice</span></a></li>
+            <li class="active"><a href="{% url 'user_feed' %}"><i class="fas fa-clipboard-list"></i><span>My Notices</span></a></li>
+            <li><a href="{% url 'logout' %}" onclick="return confirmLogout(event)"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <div class="main-content">
+            <div class="feed-header">
+                <h2>User Feed</h2>
+                <p>Explore notices from the community</p>
+                
+                <!-- Search and Filter Section -->
+                <div class="search-filter-section">
+                    <div class="filter-container">
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="searchInput" placeholder="Search notices..." class="search-input">
+                            <button type="button" id="clearSearch" class="clear-btn" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="filters-row">
+                            <div class="filter-group">
+                                <label for="statusFilter">Status:</label>
+                                <select id="statusFilter" class="filter-select">
+                                    <option value="">All Status</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="pending">Pending</option>
+                                </select>                                  
+                            </div>                                               
+                            <div class="pin-filter">
+                                <label for="pinFilter">Pinned Only:</label>
+                                <label class="pin-toggle">
+                                    <input type="checkbox" id="pinFilter">
+                                    <span class="pin-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <button type="button" id="resetFilters" class="reset-btn">
+                                <i class="fas fa-refresh"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-info">
+                        <span id="resultsCount">Showing all notices</span>
+                    </div>
+                </div>
+            </div>
+
+            {% load tz %}
+            <div id="blogContainer">
+                {% for blog in blogs %}
+                <div class="blog-card"
+                data-author="{{ blog.author }}"
+                data-title="{{ blog.title|lower }}"
+                data-content="{{ blog.content|lower }}"
+                data-date="{{ blog.created_at|date:'Y-m-d' }}"
+                data-status="{{ blog.status|lower }}"
+                data-pinned="false">
+           
+                        <i class="fas fa-thumbtack pin-icon" title="Click to pin/unpin this notice"></i>
+                        <h3 class="blog-title">{{ blog.title }}</h3>
+
+                        {% if blog.description %}
+                        <p><b>Description:</b> {{ blog.description }}</p>
+                        {% endif %}
+                        
+                        <p class="blog-content">{{ blog.content }}</p>
+                        <small>
+                            <p>   <strong>Status:</strong> 
+                                {% if blog.status == "approved" %}
+                                    <span style="color: green; font-weight: bold;">Approved</span>
+                                {% elif blog.status == "pending" %}
+                                    <span style="color: orange; font-weight: bold;">Pending</span>
+                                {% else %}
+                                    <span style="color: gray; font-weight: bold;">Draft</span>
+                                {% endif %}</p>
+                        </small>
+                        </div>
+                {% empty %}
+                    <div class="no-notices">
+                        <p><i class="fas fa-clipboard-list" style="font-size: 48px; margin-bottom: 20px; opacity: 0.5;"></i></p>
+                        <p>No notices available at the moment.</p>
+                        <a href="{% url 'create-notice' %}" class="btn">Create a New Notice</a>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div id="noResultsMessage" class="no-notices" style="display: none;">
+                <p><i class="fas fa-search" style="font-size: 48px; margin-bottom: 20px; opacity: 0.5;"></i></p>
+                <p>No notices found matching your search criteria.</p>
+                <button type="button" id="clearAllFilters" class="btn">Clear All Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmLogout(event) {
+            if (!confirm("Are you sure you want to logout?")) {
+                event.preventDefault();
+                return false;
+            }
+            return true;
+        }
+
+        // Search and Filter Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearch');
+            const statusFilter = document.getElementById('statusFilter');
+            const dateFilter = document.getElementById('dateFilter');
+            const pinFilter = document.getElementById('pinFilter');
+            const resetFiltersBtn = document.getElementById('resetFilters');
+            const clearAllFiltersBtn = document.getElementById('clearAllFilters');
+            const resultsCount = document.getElementById('resultsCount');
+            const blogContainer = document.getElementById('blogContainer');
+            const noResultsMessage = document.getElementById('noResultsMessage');
+            const blogCards = document.querySelectorAll('.blog-card');
+
+            // Load pinned notices from localStorage
+            loadPinnedNotices();
+
+           
+            // Pin functionality
+            blogCards.forEach(card => {
+                const pinIcon = card.querySelector('.pin-icon');
+                pinIcon.addEventListener('click', function() {
+                    togglePin(card);
+                });
+            });
+
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                if (searchTerm) {
+                    clearSearchBtn.style.display = 'flex';
+                } else {
+                    clearSearchBtn.style.display = 'none';
+                }
+                
+                filterAndSearch();
+            });
+
+            // Clear search
+            clearSearchBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                clearSearchBtn.style.display = 'none';
+                filterAndSearch();
+                searchInput.focus();
+            });
+
+            // Filter change events
+            statusFilter.addEventListener('change', filterAndSearch);
+            dateFilter.addEventListener('change', filterAndSearch);
+            pinFilter.addEventListener('change', filterAndSearch);
+
+            // Reset filters
+            resetFiltersBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                authorFilter.value = '';
+                dateFilter.value = '';
+                pinFilter.checked = false;
+                clearSearchBtn.style.display = 'none';
+                filterAndSearch();
+            });
+
+            // Clear all filters (from no results message)
+            clearAllFiltersBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                authorFilter.value = '';
+                dateFilter.value = '';
+                pinFilter.checked = false;
+                clearSearchBtn.style.display = 'none';
+                filterAndSearch();
+            });
+
+            function togglePin(card) {
+                const isPinned = card.dataset.pinned === 'true';
+                const pinIcon = card.querySelector('.pin-icon');
+                
+                if (isPinned) {
+                    // Unpin
+                    card.dataset.pinned = 'false';
+                    card.classList.remove('pinned');
+                    pinIcon.classList.remove('pinned');
+                    pinIcon.style.transform = 'rotate(25deg)';
+                } else {
+                    // Pin
+                    card.dataset.pinned = 'true';
+                    card.classList.add('pinned');
+                    pinIcon.classList.add('pinned');
+                    pinIcon.style.transform = 'rotate(0deg)';
+                }
+                
+                // Save pinned state
+                savePinnedNotices();
+                
+                // Re-sort cards (pinned first)
+                sortCards();
+                
+                // Update filter results
+                filterAndSearch();
+            }
+
+            function savePinnedNotices() {
+                const pinnedNotices = [];
+                blogCards.forEach(card => {
+                    if (card.dataset.pinned === 'true') {
+                        // Use a combination of title and author to identify the notice
+                        const identifier = card.dataset.title + '|' + card.dataset.author;
+                        pinnedNotices.push(identifier);
+                    }
+                });
+                localStorage.setItem('pinnedNotices', JSON.stringify(pinnedNotices));
+            }
+
+            function loadPinnedNotices() {
+                const pinnedNotices = JSON.parse(localStorage.getItem('pinnedNotices')) || [];
+                blogCards.forEach(card => {
+                    const identifier = card.dataset.title + '|' + card.dataset.author;
+                    if (pinnedNotices.includes(identifier)) {
+                        card.dataset.pinned = 'true';
+                        card.classList.add('pinned');
+                        const pinIcon = card.querySelector('.pin-icon');
+                        pinIcon.classList.add('pinned');
+                        pinIcon.style.transform = 'rotate(0deg)';
+                    }
+                });
+                sortCards();
+            }
+
+            function sortCards() {
+                const container = document.getElementById('blogContainer');
+                const cards = Array.from(blogCards);
+                
+                // Sort: pinned first, then by original order
+                cards.sort((a, b) => {
+                    const aPinned = a.dataset.pinned === 'true';
+                    const bPinned = b.dataset.pinned === 'true';
+                    
+                    if (aPinned && !bPinned) return -1;
+                    if (!aPinned && bPinned) return 1;
+                    return 0;
+                });
+                
+                // Re-append in sorted order
+                cards.forEach(card => container.appendChild(card));
+            }
+
+    function filterAndSearch() {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const selectedStatus = statusFilter.value;
+    const showPinnedOnly = pinFilter.checked;
+    let visibleCount = 0;
+
+    blogCards.forEach(card => {
+        let isVisible = true;
+
+        // 🔍 Search filter
+        if (searchTerm) {
+            const title = card.dataset.title;
+            const content = card.dataset.content;
+
+            if (!title.includes(searchTerm) && !content.includes(searchTerm)) {
+                isVisible = false;
+            }
+        }
+
+        // ✅ Status filter
+        if (selectedStatus && card.dataset.status !== selectedStatus) {
+            isVisible = false;
+        }
+
+        // 📌 Pinned filter
+        if (showPinnedOnly && card.dataset.pinned !== "true") {
+            isVisible = false;
+        }
+
+        // Apply visibility
+        if (isVisible) {
+            card.classList.remove("hidden");
+            visibleCount++;
+        } else {
+            card.classList.add("hidden");
+        }
+    });
+
+    // Update results info
+    if (visibleCount === 0) {
+        noResultsMessage.style.display = "block";
+        blogContainer.style.display = "none";
+    } else {
+        noResultsMessage.style.display = "none";
+        blogContainer.style.display = "block";
+        resultsCount.textContent = `Showing ${visibleCount} notice(s)`;
+    }
+}
+
+            function highlightSearchTerm(card, searchTerm) {
+                const titleElement = card.querySelector('.blog-title');
+                const contentElement = card.querySelector('.blog-content');
+                const authorElement = card.querySelector('.blog-author');
+                
+                // Remove existing highlights
+                [titleElement, contentElement, authorElement].forEach(element => {
+                    if (element) {
+                        element.innerHTML = element.textContent;
+                    }
+                });
+                
+                if (searchTerm && searchTerm.length > 1) {
+                    [titleElement, contentElement, authorElement].forEach(element => {
+                        if (element) {
+                            const regex = new RegExp(`(${searchTerm})`, 'gi');
+                            element.innerHTML = element.textContent.replace(regex, '<span class="highlight">$1</span>');
+                        }
+                    });
+                }
+            }
+
+            function updateResultsCount(visible, total) {
+                if (visible === total) {
+                    resultsCount.textContent = `Showing all ${total} notices`;
+                } else if (visible === 0) {
+                    resultsCount.textContent = 'No notices found';
+                } else {
+                    resultsCount.textContent = `Showing ${visible} of ${total} notices`;
+                }
+            }
+
+            // Active navigation handling
+            document.addEventListener('DOMContentLoaded', () => {
+                const currentUrl = window.location.href;
+                document.querySelectorAll('.sidebar ul li a').forEach(link => {
+                    if (currentUrl.includes(link.getAttribute('href'))) {
+                        link.parentElement.classList.add('active');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.sidebar ul li a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Remove active class from all items
+                    document.querySelectorAll('.sidebar ul li').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    // Add active class to clicked item
+                    this.parentElement.classList.add('active');
+                });
+            });
+
+            // Add smooth scroll effect for cards
+            const cards = document.querySelectorAll('.blog-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+
+            // Initialize results count
+            updateResultsCount(blogCards.length, blogCards.length);
+        });
+        document.getElementById('statusFilter').addEventListener('change', function () {
+    const selectedStatus = this.value.toLowerCase();
+    document.querySelectorAll('.blog-card').forEach(card => {
+        const status = card.querySelector('.blog-meta').innerText.toLowerCase();
+        if (selectedStatus === "" || status.includes(selectedStatus)) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+});
+
+    </script>
+</body>
+</html>
